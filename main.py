@@ -1,3 +1,4 @@
+"""Undervisited Radar: Ranks games by under-visitation risk using weekly feature patterns and a logistic regression model."""
 import json
 import sys
 import math
@@ -59,7 +60,7 @@ def main():
             json.dump({"ranked": []}, f)
         return
 
-    # week detection median
+    # week detection median: ratio of later-week visits to first-week visits
     ratios = []
     for g in eligible:
         d = g['daily_visits']
@@ -72,12 +73,13 @@ def main():
     else:
         median_ratio = statistics.median(ratios)
 
+    # if median weekly growth is very low (<5%), treat as insufficient data
     if median_ratio < 1.05:
         with open(output_path, 'w') as f:
             json.dump({"ranked": []}, f)
         return
 
-    # logistic model
+    # logistic model: compute probability via standardized linear combination followed by sigmoid
     B = -8.638141245955186
     MU = [4.713145, 6.541162, 322.984873, 8.06071, 0.052476, 13.89669, 97.682717, 0.474028, 1.025945, 1.36978]
     SD = [1.546411, 1.54502, 1199.116078, 1.314863, 0.029843, 7.747082, 130.039874, 0.527977, 0.382706, 1.192177]
@@ -86,6 +88,7 @@ def main():
     probs = []
     for g in eligible:
         x = feats(g)
+        # z = bias + sum(weight * (feature - mean) / std) for each feature
         z = B + sum(w * (xi - mu) / si for w, xi, mu, si in zip(W, x, MU, SD))
         prob = sigmoid(z)
         probs.append((g['id'], prob))
