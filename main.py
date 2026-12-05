@@ -7,7 +7,7 @@ import statistics
 def sigmoid(z):
     return 1 / (1 + math.exp(-z))
 
-def game_features(g):
+def feats(g):
     d = g['daily_visits']
     visits = g['visits']
     favorites = g['favorites']
