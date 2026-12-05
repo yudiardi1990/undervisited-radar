@@ -7,7 +7,7 @@ import statistics
 def sigmoid(z):
     return 1 / (1 + math.exp(-z))
 
-def feats(g):
+def game_features(g):
     d = g['daily_visits']
     visits = g['visits']
     favorites = g['favorites']
@@ -87,7 +87,7 @@ def main():
 
     probs = []
     for g in eligible:
-        x = feats(g)
+        x = game_features(g)
         # z = bias + sum(weight * (feature - mean) / std) for each feature
         z = B + sum(w * (xi - mu) / si for w, xi, mu, si in zip(W, x, MU, SD))
         prob = sigmoid(z)
